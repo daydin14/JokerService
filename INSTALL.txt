@@ -1,0 +1,28 @@
+JokerService - Windows install
+================================
+
+This zip is a self-contained win-x64 build. You do not need to install the .NET runtime.
+
+1. Extract the zip to a folder such as C:\Services\JokerService.
+
+2. Edit appsettings.json (and appsettings.Production.json if you use it):
+   - SMTP host, port, from/to addresses, and password
+   - Microsoft Teams webhook URL placeholders
+   - File paths for exported jokes
+   Replace every YOUR_* placeholder before starting the service.
+
+3. Open Command Prompt or PowerShell as Administrator and create the service:
+
+   sc.exe create JokerService binPath= "C:\Services\JokerService\JokerService.exe" start= auto
+
+   Use the full path to JokerService.exe on your machine. Keep the spaces after binPath= and start=.
+
+4. Start, stop, or remove the service:
+
+   sc.exe start JokerService
+   sc.exe stop JokerService
+   sc.exe delete JokerService
+
+Logs are written next to the executable in the Logs folder
+(for example C:\Services\JokerService\Logs\log-YYYYMMDD.txt).
+Exported jokes are written under DataFiles\Jokes\.
