@@ -5,10 +5,15 @@ using Serilog;
 using Microsoft.Extensions.Options;
 using JokerService.Processes;
 
+// Windows Services start with System32 as the working directory.
+// Pin the content root to the executable folder so appsettings and logs resolve correctly.
+Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 var serilogSettings = new SerilogSettings();
 serilogSettings.ConfigureSerilog();
 
 IHost host = Host.CreateDefaultBuilder(args)
+    .UseContentRoot(AppContext.BaseDirectory)
     .UseWindowsService()
     .ConfigureServices((hostContext, services) =>
     {

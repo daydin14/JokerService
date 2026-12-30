@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish self-contained win-x64
+        run: >
+          dotnet publish JokerService.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          --output ./publish/win-x64
+
+      - name: Package release zip
+        run: |
+          set -euo pipefail
+          STAGE="./publish/stage"
+          mkdir -p "$STAGE"
+          cp ./publish/win-x64/JokerService.exe "$STAGE/"
+          cp ./appsettings.json ./appsettings.Development.json ./appsettings.Production.json "$STAGE/"
+          cp ./INSTALL.txt "$STAGE/"
+          # Keep config files next to the exe even if publish already copied them.
+          test -f "$STAGE/JokerService.exe"
+          test -f "$STAGE/appsettings.json"
+          cd "$STAGE"
+          zip -r "../../JokerService-${GITHUB_REF_NAME}-win-x64.zip" .
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          --title "${GITHUB_REF_NAME}"
+          --generate-notes
+          "./JokerService-${GITHUB_REF_NAME}-win-x64.zip"
